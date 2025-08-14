@@ -1,0 +1,57 @@
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Courses - E-Learn</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <nav>
+        <h1>E-Learn</h1>
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="courses.html" class="active">Courses</a></li>
+          <li><a href="progress.html">Progress</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <section class="courses">
+      <h2>Available Courses</h2>
+      <div class="course-card">
+        <h3>HTML Basics</h3>
+        <iframe
+          width="415"
+          height="300"
+          src="https://www.youtube.com/embed/HcOc7P5BMi4?si=vb0P17MM3nxZxqfw"
+          title="YouTube video player"
+          frameborder="0"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          referrerpolicy="strict-origin-when-cross-origin"
+          allowfullscreen
+        ></iframe>
+        <div class="btn">
+          <button onclick="enrollCourse('HTML Basics')">Enroll</button>
+        </div>
+      </div>
+      <div class="course-card">
+        <h3>CSS Fundamentals</h3>
+        <iframe
+          width="415"
+          height="300"
+          src="https://www.youtube.com/embed/ESnrn1kAD4E?si=h650v27eO3qV3Zcc"
+          title="YouTube video player"
+          frameborder="0"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          referrerpolicy="strict-origin-when-cross-origin"
+          allowfullscreen
+        ></iframe>
+        <div class="btn">
+          <button onclick="enrollCourse('CSS Fundamentals')">Enroll</button>
+        </div>
+      </div>
+    </section>
+    <script src="script.js"></script>
+  </body>
+</html>

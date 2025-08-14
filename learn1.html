@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduPath - Online Learning Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .animate-fade {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        
+        /* Card hover effects */
+        .course-card {
+            transition: all 0.3s ease;
+        }
+        
+        .course-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Progress bar styling */
+        .progress-bar {
+            height: 8px;
+            border-radius: 4px;
+            background-color: #e5e7eb;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background-color: #4f46e5;
+            transition: width 0.5s ease;
+        }
+        
+        /* Video container aspect ratio */
+        .video-container {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            overflow: hidden;
+        }
+        
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        
+        /* Page transitions */
+        .page {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .page.active {
+            display: block;
+            opacity: 1;
+        }
+        
+        /* Mobile menu */
+        @media (max-width: 768px) {
+            .mobile-menu {
+                display: none;
+            }
+            
+            .mobile-menu.active {
+                display: flex;
+                flex-direction: column;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background-color: white;
+                padding: 1rem;
+                box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 flex items-center">
+                        <span class="text-indigo-600 font-bold text-xl">EduPath</span>
+                    </div>
+                    <div class="hidden md:ml-10 md:flex md:space-x-8">
+                        <a href="#home" onclick="showPage('home')" class="text-indigo-600 inline-flex items-center px-1 pt-1 border-b-2 border-indigo-500 text-sm font-medium">Home</a>
+                        <a href="#courses" onclick="showPage('courses')" class="text-gray-500 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 border-transparent hover:border-gray-300 text-sm font-medium">Courses</a>
+                        <a href="#my-learning" onclick="showPage('my-learning')" class="text-gray-500 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 border-transparent hover:border-gray-300 text-sm font-medium">My Learning</a>
+                    </div>
+                </div>
+                <div class="hidden md:flex items-center">
+                    <input type="text" placeholder="Search courses..." class="px-4 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                    <button onclick="showPage('profile')" class="ml-4 flex items-center justify-center rounded-full bg-indigo-100 text-indigo-600 w-10 h-10 font-semibold">JS</button>
+                </div>
+                <div class="-mr-2 flex items-center md:hidden">
+                    <button onclick="toggleMobileMenu()" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-indigo-500">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile menu, show/hide based on menu state. -->
+        <div id="mobileMenu" class="md:hidden mobile-menu">
+            <div class="pt-2 pb-3 space-y-1">
+                <a href="#" onclick="showPage('home')" class="bg-indigo-50 border-indigo-500 text-indigo-700 block pl-3 pr-4 py-2 border-l-4 text-base font-medium">Home</a>
+                <a href="#" onclick="showPage('courses')" class="border-transparent text-gray-500 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-700 block pl-3 pr-4 py-2 border-l-4 text-base font-medium">Courses</a>
+                <a href="#" onclick="showPage('my-learning')" class="border-transparent text-gray-500 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-700 block pl-3 pr-4 py-2 border-l-4 text-base font-medium">My Learning</a>
+            </div>
+            <div class="pt-4 pb-3 border-t border-gray-200">
+                <div class="flex items-center px-4">
+                    <div class="flex-shrink-0">
+                        <button onclick="showPage('profile')" class="flex items-center justify-center rounded-full bg-indigo-100 text-indigo-600 w-10 h-10 font-semibold">JS</button>
+                    </div>
+                    <div class="ml-3">
+                        <div class="text-base font-medium text-gray-800">John Smith</div>
+                        <div class="text-sm font-medium text-gray-500">john@example.com</div>
+                    </div>
+                </div>
+                <div class="mt-3 px-4">
+                    <input type="text" placeholder="Search courses..." class="w-full px-4 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Home Page -->
+    <div id="home" class="page active">
+        <div class="relative bg-indigo-700">
+            <div class="absolute inset-0">
+                <img src="https://placehold.co/2000x800" alt="Diverse group of students studying together in a modern classroom setting with laptops and notebooks" class="h-full w-full object-cover opacity-20">
+            </div>
+            <div class="relative max-w-7xl mx-auto py-24 px-4 sm:py-32 sm:px-6 lg:px-8">
+                <h1 class="text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl">Learn Without Limits</h1>
+                <p class="mt-6 text-xl text-indigo-100 max-w-3xl">Start, switch, or advance your career with 7,000+ courses, Professional Certificates, and degrees from world-class universities and companies.</p>
+            </div>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-extrabold text-gray-900 sm:text-4xl">Featured Courses</h2>
+                <p class="mt-4 max-w-2xl text-xl text-gray-500 mx-auto">Browse our most popular courses right now</p>
+            </div>
+            
+            <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                <!-- Course Card 1 -->
+                <div class="course-card bg-white rounded-lg shadow-md overflow-hidden" onclick="showCourseDetail('web-development')">
+                    <div class="relative">
+                        <img src="https://placehold.co/600x400" alt="Laptop screen displaying HTML code with developer working in background" class="w-full h-48 object-cover">
+                        <div class="absolute top-2 right-2 bg-indigo-600 text-white text-xs font-semibold px-2 py-1 rounded-md">NEW</div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-semibold text-gray-900">Web Development Bootcamp</h3>
+                        <p class="mt-2 text-gray-600">Master HTML, CSS, JavaScript and become a full-stack developer</p>
+                        <div class="mt-4 flex items-center">
+                            <div class="flex items-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-yellow-400" viewBox="0 0 20 20" fill="currentColor">
+                                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                                </svg>
+                                <span class="ml-1 text-gray-600">4.9</span>
+                            </div>
+                            <div class="ml-4 text-sm text-gray-500">120h • Beginner</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Course Card 2 -->
+                <div class="course-card bg-white rounded-lg shadow-md overflow-hidden" onclick="showCourseDetail('data-science')">
+                    <img src="https://placehold.co/600x400" alt="Data visualization dashboard with colorful charts and graphs" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <h3 class="text-xl font-semibold text-gray-900">Data Science Fundamentals</h3>
+                        <p class="mt-2 text-gray-600">Learn Python, SQL, statistics, and visualization in this comprehensive course</p>
+                        <div class="mt-4 flex items-center">
+                            <div class="flex items-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-yellow-400" viewBox="0 0 20 20" fill="currentColor">
+                                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                                </svg>
+                                <span class="ml-1 text-gray-600">4.8</span>
+                            </div>
+                            <div class="ml-4 text-sm text-gray-500">90h • Intermediate</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Course Card 3 -->
+                <div class="course-card bg-white rounded-lg shadow-md overflow-hidden" onclick="showCourseDetail('digital-marketing')">
+                    <div class="relative">
+                        <img src="https://placehold.co/600x400" alt="Social media analytics dashboard showing engagement metrics" class="w-full h-48 object-cover">
+                        <div class="absolute top-2 right-2 bg-green-600 text-white text-xs font-semibold px-2 py-1 rounded-md">BESTSELLER</div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-semibold text-gray-900">Digital Marketing Masterclass</h3>
+                        <p class="mt-2 text-gray-600">Grow businesses with SEO, SEM, email, social media, content marketing and more</p>
+                        <div class="mt-4 flex items-center">
+                            <div class="flex items-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-yellow-400" viewBox="0 0 20 20" fill="currentColor">
+                                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                                </svg>
+                                <span class="ml-1 text-gray-600">4.7</span>
+                            </div>
+                            <div class="ml-4 text-sm text-gray-500">60h • Beginner</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Courses Page -->
+    <div id="courses" class="page">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="mb-8">
+                <h2 class="text-3xl font-extrabold text-gray-900 sm:text-4xl">Browse All Courses</h2>
+                <p class="mt-2 text-lg text-gray-500">Explore hundreds of courses in various categories</p>
+            </div>
+            
+            <div class="flex flex-col md:flex-row gap-6">
+                <!-- Filters Sidebar -->
+                <div class="w-full md:w-1/4 bg-white p-6 rounded-lg shadow-sm">
+                    <h3 class="text-lg font-medium text-gray-900 mb-4">Filters</h3>
+                    
+                    <div class="mb-6">
+                        <h4 class="text-sm font-medium text-gray-900 mb-3">Categories</h4>
+                        <div class="space-y-2">
+                            <div class="flex items-center">
+                                <input id="filter-development" name="development" type="checkbox" class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
+                                <label for="filter-development" class="ml-2 text-sm text-gray-600">Development</label>
+                            </div>
+                            <div class="flex items-center">
+                                <input id="filter-business" name="business" type="checkbox" class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
+                                <label for="filter-business" class="ml-2 text-sm text-gray-600">Business</label>
+                            </div>
+                            <div class="flex items-center">
+                                <input id="filter-design" name="design" type="checkbox" class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
+                                <label for="filter-design" class="ml-2 text-sm text-gray-600">Design</label>
+                            </div>
+                            <div class="flex items-center">
+                                <input id="filter-marketing" name="marketing" type="checkbox" class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
+                                <label for="filter-marketing" class="ml-2 text-sm text-gray-600">Marketing</label>
+                            </div>
+                            <div class="flex items-center">
+                                <input id="filter-health" name="health" type="checkbox" class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
+                                <label for="filter-health" class="ml-2 text-sm text-gray-600">Health</label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <h4 class="text-sm font-medium text-gray-900 mb-3">Level</h4>
+                        <div class="space-y-2">
+                            <div class="flex items-center">
+                                <input id="filter-beginner" name="beginner" type="checkbox" class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
+                                <label for="filter-beginner" class="ml-2 text-sm text-gray-600">Beginner</label>
+                            </div>
+                            <div class="flex items-center">
+                                <input id="filter-intermediate" name="intermediate" type="checkbox" class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
+                                <label for="filter-intermediate" class="ml-2 text-sm text-gray-600">Intermediate</label>
+                            </div>
+                            <div class="flex items-center">
+                                <input id="filter-advanced" name="advanced" type="checkbox" class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
+                                <label for="filter-advanced" class="ml-2 text-sm text-gray-600">Advanced</label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h4 class="text-sm font-medium text-gray-900 mb-3">Duration</h4>
+                        <div class="space-y-2">
+                            <div class="flex items-center">
+                                <input id="filter-under10" name="under10" type="checkbox" class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
+                                <label for="filter-under10" class="ml-2 text-sm text-gray-600">Under 10 hours</label>
+                            </div>
+                            <div class="flex items-center">
+                                <input id="filter-10-25" name="10-25" type="checkbox" class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
+                                <label for="filter-10-25" class="ml-2 text-sm text-gray-600">10-25 hours</label>
+                            </div>
+                            <div class="flex items-center">
+                                <input id="filter-25plus" name="25plus" type="checkbox" class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
+                                <label for="filter-25plus" class="ml-2 text-sm text-gray-600">25+ hours</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Course List -->
+                <div class="w-full md:w-3/4">
+                    <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
+                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center">
+                            <div class="mb-4 sm:mb-0">
+                                <span class="text-gray-700">Showing 124 courses</span>
+                            </div>
+                            <div class="flex items-center">
+                                <label for="sort" class="block text-sm font-medium text-gray-700 mr-2">Sort by:</label>
+                                <select id="sort" class="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md">
+                                    <option>Most Popular</option>
+                                    <option>Newest</option>
+                                    <option>Highest Rated</option>
+                                    <option>Price: Low to High</option>
+                                    <option>Price: High to Low</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 gap-6">
+                        <!-- Course Listing 1 -->
+                        <div class="course-card bg-white rounded-lg shadow-md overflow-hidden flex flex-col md:flex-row" onclick="showCourseDetail('web-development')">
+                            <div class="md:w-1/3">
+                                <img src="https://placehold.co/400x300" alt="Developer workspace setup with two monitors displaying code editor" class="w-full h-full object-cover">
+                            </div>
+                            <div class="p-6 md:w-2/3">
+                                <div class="flex justify-between">
+                                    <h3 class="text-xl font-semibold text-gray-900">Complete Web Development Bootcamp</h3>
+                                    <span class="text-lg font-bold text-indigo-600">$99.99</span>
+                                </div>
+                                <p class="mt-2 text-gray-600">Become a full-stack developer with this comprehensive course covering HTML, CSS, JavaScript, Node, React, MongoDB and more.</p>
+                                <div class="mt-4 flex items-center justify-between">
+                                    <div class="flex items-center">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-yellow-400" viewBox="0 0 20 20" fill="currentColor">
+                                            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                                        </svg>
+                                        <span class="ml-1 text-gray-600">4.9 (2,345 reviews)</span>
+                                    </div>
+                                    <span class="text-sm text-gray-500">120h • Beginner to Advanced</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Course Listing 2 -->
+                        <div class="course-card bg-white rounded-lg shadow-md overflow-hidden flex flex-col md:flex-row" onclick="showCourseDetail('data-science')">
+                            <div class="md:w-1/3">
+                                <img src="https://placehold.co/400x300" alt="Data visualization dashboard showing population demographics analytics" class="w-full h-full object-cover">
+                            </div>
+                            <div class="p-6 md:w-2/3">
+                                <div class="flex justify-between">
+                                    <h3 class="text-xl font-semibold text-gray-900">Machine Learning & Data Science</h3>
+                                    <span class="text-lg font-bold text-indigo-600">$149.99</span>
+                                </div>
+                                <p class="mt-2 text-gray-600">Learn Python for data analysis, machine learning algorithms, and visualization techniques used by professionals.</p>
+                                <div class="mt-4 flex items-center justify-between">
+                                    <div class="flex items-center">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-yellow-400" viewBox="0 0 20 20" fill="currentColor">
+                                            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                                        </svg>
+                                        <span class="ml-1 text-gray-600">4.8 (1,876 reviews)</span>
+                                    </div>
+                                    <span class="text-sm text-gray-500">90h • Intermediate</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Course Listing 3 -->
+                        <div class="course-card bg-white rounded-lg shadow-md overflow-hidden flex flex-col md:flex-row" onclick="showCourseDetail('digital-marketing')">
+                            <div class="md:w-1/3">
+                                <img src="https://placehold.co/400x300" alt="Social media marketing campaign dashboard showing engagement metrics" class="w-full h-full object-cover">
+                            </div>
+                            <div class="p-6 md:w-2/3">
+                                <div class="flex justify-between">
+                                    <h3 class="text-xl font-semibold text-gray-900">Digital Marketing Masterclass</h3>
+                                    <span class="text-lg font-bold text-indigo-600">$79.99</span>
+                                </div>
+                                <p class="mt-2 text-gray-600">Master SEO, social media marketing, email campaigns, content strategy, Google Ads and analytics.</p>
+                                <div class="mt-4 flex items-center justify-between">
+                                    <div class="flex items-center">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-yellow-400" viewBox="0 0 20 20" fill="currentColor">
+                                            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                                        </svg>
+                                        <span class="ml-1 text-gray-600">4.7 (1,432 reviews)</span>
+                                    </div>
+                                    <span class="text-sm text-gray-500">60h • Beginner</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-6 flex justify-center">
+                        <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
+                            <a href="#" class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+                                <span class="sr-only">Previous</span>
+                                <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                    <path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd" />
+                                </svg>
+                            </a>
+                            <a href="#" aria-current="page" class="z-10 bg-indigo-50 border-indigo-500 text-indigo-600 relative inline-flex items-center px-4 py-2 border text-sm font-medium">
+                                1
+                            </a>
+                            <a href="#" class="bg-white border-gray-300 text-gray-500 hover:bg-gray-50 relative inline-flex items-center px-4 py-2 border text-sm font-medium">
+                                2
+                            </a>
+                            <a href="#" class="bg-white border-gray-300 text-gray-500 hover:bg-gray-50 relative inline-flex items-center px-4 py-2 border text-sm font-medium">
+                                3
+                            </a>
+                            <span class="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700">
+                                ...
+                            </span>
+                            <a href="#" class="bg-white border-gray-300 text-gray-500 hover:bg-gray-50 relative inline-flex items-center px-4 py-2 border text-sm font-medium">
+                                8
+                            </a>
+                            <a href="#" class="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+                                <span class="sr-only">Next</span>
+                                <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                    <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" />
+                                </svg>
+                            </a>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- My Learning Page -->
+    <div id="my-learning" class="page">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="mb-8">
+                <h2 class="text-3xl font-extrabold text-gray-900 sm:text-4xl">Your Learning Dashboard</h2>
+                <p class="mt-2 text-lg text-gray-500">Track your progress and continue your courses</p>
+            </div>
+            
+            <!-- Progress Overview -->
+            <div class="bg-white rounded-lg shadow-sm p-6 mb-8">
+                <h3 class="text-lg font-medium text-gray-900 mb-4">Your Progress</h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="flex items-center">
+                        <div class="flex-shrink-0 h-16 w-16 rounded-full bg-indigo-100 flex items-center justify-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
+                            </svg>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-gray-500">Courses Enrolled</p>
+                            <p class="text-2xl font-semibold text-gray-900">7</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center">
+                        <div class="flex-shrink-0 h-16 w-16 rounded-full bg-indigo-100 flex items-center justify-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                            </svg>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-gray-500">Hours Completed</p>
+                            <p class="text-2xl font-semibold text-gray-900">142</p>
+                        </div>
+                    </div>
+                    
+                    
